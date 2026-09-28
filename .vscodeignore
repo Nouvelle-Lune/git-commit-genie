@@ -24,6 +24,8 @@ node_modules/**
 !node_modules/@vscode/codicons/dist/codicon.css
 !node_modules/@vscode/codicons/dist/codicon.ttf
 .gitignore
+# A worktree stores its local Git metadata pointer in a regular .git file.
+.git
 .yarnrc
 vsc-extension-quickstart.md
 **/tsconfig*.json

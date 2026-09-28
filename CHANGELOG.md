@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [4.0.0]
 
 ### Model access and providers
 - feat: Models of a vendor are now configured from a preset catalog (`src/services/llm/providers/presets.ts`). Picking a vendor lists its curated models with context window, transport and rate card, and one API key per vendor is shared by every model added from it; OpenAI, Anthropic, Gemini, DeepSeek, GLM, Kimi, Qwen (international and China), OpenCode Zen and OpenCode Go ship presets. Manually configured custom OpenAI-compatible endpoints keep their own per-instance key and dialog.
@@ -11,6 +11,7 @@
 - feat: Added unified thinking configuration: `gitCommitGenie.defaultThinkingLevel` for every supported call, `gitCommitGenie.modelThinkingLevels` for per-model overrides and `gitCommitGenie.thinkingBudgets` for numeric budgets. Thinking is resolved once per run and reused by every stage and background call, and Manage Models gained "Set thinking level override" and "Advanced thinking compatibility" for custom endpoints.
 - fix: Unsupported thinking levels on official models now fail with a descriptive error that lists the supported levels instead of being silently rewritten, while custom endpoints keep passing native values verbatim.
 - feat: The pipeline token budget is derived from `gitCommitGenie.chain.contextWindowTokens` and allocates input, output and safety margins per model. Forced compaction, a single retry and provider stop-reason classification keep a run from blindly retrying when the context window or the reasoning budget is exhausted.
+- chore: Raised the default chain context window to 262,144 tokens, while reducing the default investigation lookup limit to 6 steps.
 - fix: Structured output handling moved into one orchestrator with field-level diagnostics. Providers that return no final content are retried with an explicit schema prompt, blank responses are treated as empty instead of as structured output, and exhausted retries report the failing field paths. Built-in prompts no longer embed the full schema; the schema is injected into the system message only when the endpoint cannot take `response_format`.
 - fix: Tool calls stay available while structured output is relaxed during tool turns, and custom-provider history keeps tool-result order.
 - fix: Manage Models now keeps models whose endpoint has no usable `/models` catalog, validates custom base URLs on input, deletes the API key together with a removed model, and reports failures instead of dropping them. The model picker marks the currently configured model, and management submenus offer a Back entry.
@@ -23,7 +24,7 @@
 - fix: Hunk headers keep their full context, so function and declaration context survives into evidence and body-only changes are identified reliably.
 - fix: A shape-valid Conventional Commits header is no longer rejected for exceeding 72 characters; the limit is prompt guidance only. Generated messages are now the smallest message the change entails: the body is omitted unless a distinct fact or the template justifies it, and fixers restore only facts the message does not already contain.
 - fix: The pipeline continues after a failed fixer stage and distinguishes evidence-compaction failures from RAG preparation failures, so a compaction problem no longer reports as a RAG error.
-- feat: `gitCommitGenie.generationMode` (`auto`, `fast`, `deep`) replaces `gitCommitGenie.chain.enabled` and is chosen with "Select generation mode". `auto` inspects the staged diff locally and routes each change; the pre-rename values `onePrompt` and `chain` are still accepted and rewritten.
+- feat: `gitCommitGenie.generationMode` (`auto`, `fast`, `deep`) replaces `gitCommitGenie.chain.enabled` and is chosen with "Select generation mode". `auto` inspects the staged diff locally and routes each change; the pre-rename values `onePrompt` and `chain` are still accepted and rewritten. A failed settings rewrite now stops activation with the original error.
 - feat: `auto` mode sends more changes through one-pass generation (about 3 in 10, previously about 2 in 10), trading accuracy in that lane for lower cost and latency. Pin `deep` when every message must follow your template.
 - feat: In `auto` mode the generation flow opens with a routing card that names the selected route (`Fast` or `Deep`), and reports the failure reason when the router declines to score the change and falls back to `Deep`.
 - refactor: RAG style references moved into a dedicated prompt block, and the commit message panel now renders like the semantic analysis card. Pipeline badges use VS Code theme variables, "Issues" was renamed to "Diagnostics", and a degraded analysis reports its own title.
@@ -39,11 +40,12 @@
 - feat: "Recheck organized evidence" lets you inspect a group's stored evidence and long-term memory in a read-only report before paying for a rerun, and a replay benchmark command measures retrieval against recorded runs.
 - feat: Repository memory is inspected in a read-only webview with metric cards and a newest-first record timeline, one reusable panel per repository.
 - feat: Memory budgets, quotas and exclusions are configurable under `gitCommitGenie.memory.*`, and memory operations report localized outcomes such as not ready, budget exhausted or cancelled.
-- fix: The memory log lane keeps consolidation spinners, retries and terminal outcomes in sync with the live run, shows model memory tool calls, and no longer reopens rows restored from a previous session.
+- fix: The memory log lane keeps consolidation progress in sync with the live run and shows model memory tool calls. Automatic consolidation hides retries, failures and cancellations while retaining published results; manual operations still show their retries and terminal outcomes. Restored rows no longer reopen.
 
 ### Cost and packaging
 - breaking: Cost accounting is structured. Legacy numeric `cost` log entries are rejected by persistence validation in favour of `costDisplay` entries that report cache hit rates.
 - feat: Pricing resolves per model with an optional per-model flat override, and provider usage is normalized into one quote type before it is recorded. Preset models resolve through their vendor rate card (regional Qwen suffixes, gateway-prefixed keys such as `opencode-zen:kimi-k3`), and a preset model's documented context window caps the configured chain window.
+- chore: Raised the default memory consolidation input limit to 65,536 tokens and shortened the default typing animation interval to 10 ms.
 - docs: Rewrote the READMEs and added `docs/reference.md` and its zh-CN counterpart, documenting every command and every `gitCommitGenie.*` setting.
 - chore: Packaging ships only the webpack bundles, their license notices and the codicon files, cleans `dist` first, localizes command titles through NLS, and removes the redundant title prefix.
 

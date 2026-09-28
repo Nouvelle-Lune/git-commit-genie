@@ -19,6 +19,7 @@ const SECTION = 'gitCommitGenie';
  *
  * No version key guards this: the check is three reads, the write only happens while a legacy value is
  * actually present, and that converges after one run.
+ * A failed settings write must reject activation so the user can fix the invalid stored value.
  */
 export async function migrateGenerationModeSetting(): Promise<void> {
     const configuration = vscode.workspace.getConfiguration(SECTION);
@@ -37,11 +38,6 @@ export async function migrateGenerationModeSetting(): Promise<void> {
         if (!migrated) {
             continue;
         }
-        try {
-            await configuration.update(SETTING, migrated, target);
-        } catch (error) {
-            // A read-only settings file must not break activation: the mode still parses as `fast`/`deep`.
-            console.warn(`[Genie] Could not migrate the ${SETTING} setting: ${String(error)}`);
-        }
+        await configuration.update(SETTING, migrated, target);
     }
 }
