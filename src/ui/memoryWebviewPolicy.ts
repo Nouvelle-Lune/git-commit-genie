@@ -3,28 +3,36 @@ import { parseCommitStageLog, PipelineLogLike } from './pipelineDisplay';
 interface MemoryConsolidationEvent {
     operationId: string;
     status: string;
+    trigger: string;
 }
 
 interface MemoryConsolidationRetryEvent {
     operationId: string;
     attempt: number;
     totalAttempts: number;
+    trigger: string;
 }
 
 const VISIBLE_MEMORY_TERMINAL_STATUSES = new Set(['published', 'failed', 'cancelled']);
 const VISIBLE_AGENT_MEMORY_TOOLS = new Set(['searchRepositoryMemory', 'readMemorySources']);
+
+function isManualTrigger(trigger: string): boolean {
+    return trigger === 'manual' || trigger === 'manual-recheck';
+}
 
 function parseMemoryConsolidation(log: PipelineLogLike): MemoryConsolidationEvent | undefined {
     const payload = parseCommitStageLog(log);
     if (payload?.stage !== 'memoryStep'
         || payload.data.tool !== 'consolidate'
         || typeof payload.data.operationId !== 'string'
-        || typeof payload.data.status !== 'string') {
+        || typeof payload.data.status !== 'string'
+        || typeof payload.data.trigger !== 'string') {
         return undefined;
     }
     return {
         operationId: payload.data.operationId,
         status: payload.data.status,
+        trigger: payload.data.trigger,
     };
 }
 
@@ -35,6 +43,7 @@ function parseMemoryConsolidationRetry(log: PipelineLogLike): MemoryConsolidatio
     if (payload?.stage !== 'memoryStep'
         || payload.data.tool !== 'consolidation-attempt'
         || payload.data.status !== 'validation-failed'
+        || typeof payload.data.trigger !== 'string'
         || typeof payload.data.operationId !== 'string'
         || payload.data.operationId.trim().length === 0
         || typeof attempt !== 'number'
@@ -52,6 +61,7 @@ function parseMemoryConsolidationRetry(log: PipelineLogLike): MemoryConsolidatio
         operationId: payload.data.operationId,
         attempt,
         totalAttempts,
+        trigger: payload.data.trigger,
     };
 }
 
@@ -61,10 +71,12 @@ export function isRunningMemoryConsolidation(log: PipelineLogLike): boolean {
         && parseMemoryConsolidation(log)?.status === 'running';
 }
 
-/** Returns true only for a validation failure that schedules another attempt. */
+/** Returns true only for a manual validation failure that schedules another attempt. */
 export function isRetryingMemoryConsolidation(log: PipelineLogLike): boolean {
+    const retry = parseMemoryConsolidationRetry(log);
     return log.restoredFromPreviousSession !== true
-        && parseMemoryConsolidationRetry(log) !== undefined;
+        && retry !== undefined
+        && isManualTrigger(retry.trigger);
 }
 
 /** Identifies live lifecycle rows that must become inert after persistence reload. */
@@ -80,9 +92,9 @@ export function isMemoryConsolidationLifecycleLog(log: PipelineLogLike): boolean
 
 /**
  * Hide low-level Memory maintenance diagnostics while keeping model tool calls and
- * the operation lifecycle visible. A visible terminal event closes its matching
- * running row and replaces it in the list; retry events remain as individual
- * diagnostics and are not removed by the terminal close signal.
+ * the operation lifecycle visible. Terminal events close their matching running
+ * row; automatic failures stay in diagnostics instead of the Webview. Manual
+ * retries remain individual rows after the terminal close signal.
  */
 export function filterMemoryLogsForWebview<T extends PipelineLogLike>(logs: readonly T[]): T[] {
     const finishedOperations = new Set<string>();
@@ -109,7 +121,9 @@ export function filterMemoryLogsForWebview<T extends PipelineLogLike>(logs: read
         if (VISIBLE_MEMORY_TERMINAL_STATUSES.has(consolidation.status)
             && log.restoredFromPreviousSession !== true) {
             finishedOperations.add(consolidation.operationId);
-            visible.push(log);
+            if (consolidation.status === 'published' || isManualTrigger(consolidation.trigger)) {
+                visible.push(log);
+            }
             continue;
         }
         if (consolidation.status !== 'running') {

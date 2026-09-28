@@ -186,6 +186,143 @@ describe('Memory Webview log policy', () => {
         assert.equal(isRunningMemoryConsolidation(matchingTerminal), false);
     });
 
+    it('shows automatic progress and keeps only its published terminal result', () => {
+        // Automatic consolidation progress is visible while active, and its published result replaces the matching running row.
+        const running = stage('automatic-running', 'memoryStep', {
+            current: 0,
+            tool: 'consolidate',
+            trigger: 'automatic',
+            status: 'running',
+            operationId: 'automatic-published',
+            label: 'Organizing memory',
+            summary: 'Organizing memory',
+            ok: true,
+        });
+        const published = stage('automatic-published', 'memoryStep', {
+            current: 0,
+            tool: 'consolidate',
+            trigger: 'automatic',
+            status: 'published',
+            operationId: 'automatic-published',
+            summary: 'Consolidation completed.',
+            ok: true,
+        });
+
+        assert.deepEqual(filterMemoryLogsForWebview([ordinary('before'), running, ordinary('during')]).map(log => log.id), [
+            'before', 'automatic-running', 'during',
+        ]);
+        assert.deepEqual(filterMemoryLogsForWebview([
+            ordinary('before'), running, published, ordinary('after'),
+        ]).map(log => log.id), ['before', 'automatic-published', 'after']);
+        assert.equal(isRunningMemoryConsolidation(running), true);
+    });
+
+    it('hides automatic retry and failure rows while closing matching running rows', () => {
+        // Automatic validation retries and failed or cancelled terminals stay hidden, while each terminal closes only its matching progress row.
+        const logs = [
+            ordinary('before'),
+            stage('automatic-running-failed', 'memoryStep', {
+                current: 0,
+                tool: 'consolidate',
+                trigger: 'automatic',
+                status: 'running',
+                operationId: 'automatic-failed',
+                label: 'Organizing memory',
+                summary: 'Organizing memory',
+                ok: true,
+            }),
+            stage('automatic-validation-retry', 'memoryStep', {
+                current: 0,
+                tool: 'consolidation-attempt',
+                trigger: 'automatic',
+                status: 'validation-failed',
+                operationId: 'automatic-failed',
+                attempt: 1,
+                totalAttempts: 2,
+                issues: ['groups.0: result is missing.'],
+                ok: false,
+            }),
+            stage('automatic-failed', 'memoryStep', {
+                current: 0,
+                tool: 'consolidate',
+                trigger: 'automatic',
+                status: 'failed',
+                operationId: 'automatic-failed',
+                summary: 'Provider unavailable.',
+                ok: false,
+            }),
+            stage('automatic-running-cancelled', 'memoryStep', {
+                current: 0,
+                tool: 'consolidate',
+                trigger: 'automatic',
+                status: 'running',
+                operationId: 'automatic-cancelled',
+                label: 'Organizing memory',
+                summary: 'Organizing memory',
+                ok: true,
+            }),
+            stage('automatic-cancelled', 'memoryStep', {
+                current: 0,
+                tool: 'consolidate',
+                trigger: 'automatic',
+                status: 'cancelled',
+                operationId: 'automatic-cancelled',
+                summary: 'Consolidation cancelled.',
+                ok: true,
+            }),
+            ordinary('after'),
+        ];
+
+        assert.equal(isRetryingMemoryConsolidation(logs[2]), false);
+        assert.deepEqual(filterMemoryLogsForWebview(logs).map(log => log.id), ['before', 'after']);
+        assert.equal(isRunningMemoryConsolidation(logs[1]), true);
+        assert.equal(isRunningMemoryConsolidation(logs[4]), true);
+    });
+
+    it('keeps manual and manual-recheck retries and failure terminals visible', () => {
+        // Both manual triggers expose a retry that schedules another attempt and keep failed or cancelled terminal results visible.
+        const logs = [
+            stage('manual-running', 'memoryStep', {
+                current: 0, tool: 'consolidate', trigger: 'manual', status: 'running', operationId: 'manual-operation',
+                label: 'Organizing memory', summary: 'Organizing memory', ok: true,
+            }),
+            stage('manual-retry', 'memoryStep', {
+                current: 0, tool: 'consolidation-attempt', trigger: 'manual', status: 'validation-failed', operationId: 'manual-operation',
+                attempt: 1, totalAttempts: 2, issues: ['groups.0: result is missing.'], ok: false,
+            }),
+            stage('manual-failed', 'memoryStep', {
+                current: 0, tool: 'consolidate', trigger: 'manual', status: 'failed', operationId: 'manual-operation',
+                summary: 'Provider unavailable.', ok: false,
+            }),
+            stage('recheck-running', 'memoryStep', {
+                current: 0, tool: 'consolidate', trigger: 'manual-recheck', status: 'running', operationId: 'recheck-operation',
+                label: 'Organizing memory', summary: 'Organizing memory', ok: true,
+            }),
+            stage('recheck-retry', 'memoryStep', {
+                current: 0, tool: 'consolidation-attempt', trigger: 'manual-recheck', status: 'validation-failed', operationId: 'recheck-operation',
+                attempt: 1, totalAttempts: 2, issues: ['groups.1: unsupported evidence.'], ok: false,
+            }),
+            stage('recheck-failed', 'memoryStep', {
+                current: 0, tool: 'consolidate', trigger: 'manual-recheck', status: 'failed', operationId: 'recheck-operation',
+                summary: 'Provider unavailable.', ok: false,
+            }),
+            stage('recheck-cancelled-running', 'memoryStep', {
+                current: 0, tool: 'consolidate', trigger: 'manual-recheck', status: 'running', operationId: 'recheck-cancelled-operation',
+                label: 'Organizing memory', summary: 'Organizing memory', ok: true,
+            }),
+            stage('recheck-cancelled', 'memoryStep', {
+                current: 0, tool: 'consolidate', trigger: 'manual-recheck', status: 'cancelled', operationId: 'recheck-cancelled-operation',
+                summary: 'Consolidation cancelled.', ok: true,
+            }),
+        ];
+
+        assert.equal(isRetryingMemoryConsolidation(logs[1]), true);
+        assert.equal(isRetryingMemoryConsolidation(logs[4]), true);
+        assert.deepEqual(filterMemoryLogsForWebview(logs).map(log => log.id), [
+            'manual-retry', 'manual-failed', 'recheck-retry', 'recheck-failed', 'recheck-cancelled',
+        ]);
+    });
+
     it('replaces a running operation with a matching failed terminal event', () => {
         // A failed terminal status is visible for the current session and replaces only the running row with the same operationId.
         const logs = [
@@ -252,8 +389,8 @@ describe('Memory Webview log policy', () => {
         assert.equal(isRunningMemoryConsolidation(logs[2]), false);
     });
 
-    it('keeps a running operation open for hidden preflight data and a different operation terminal', () => {
-        // Only a published, failed, or cancelled terminal with the same operationId may close the running row.
+    it('keeps a running operation open for hidden preflight data and an unrelated manual terminal', () => {
+        // An unrelated manual failure remains visible but cannot close a running row whose operationId differs.
         const running = stage('running', 'memoryStep', {
             current: 0,
             tool: 'consolidate',
@@ -278,7 +415,7 @@ describe('Memory Webview log policy', () => {
             stage('other-terminal', 'memoryStep', {
                 current: 0,
                 tool: 'consolidate',
-                trigger: 'automatic',
+                trigger: 'manual',
                 status: 'failed',
                 operationId: 'different-operation',
                 summary: 'Other operation failed.',
