@@ -2,6 +2,10 @@
 
 ## [4.0.0]
 
+### Complete commit-generation rebuild
+- breaking: The 3.2.2 commit-generation pipeline has been rebuilt end to end. Generation now captures a fixed staged-Git snapshot, selects Fast or Deep execution (or lets Auto route), uses provider-neutral model sessions, and writes the result to Source Control only while that snapshot is still current. The former provider-specific execution path and separate repository investigation, semantic-analysis and information-selection stages are removed.
+- breaking: Deep mode now plans repository lookups, gathers citation-bound evidence in one agent runtime, produces selected findings in a validated finalization phase, optionally retrieves RAG examples for style, and passes the resulting context through draft generation and fact-aware validation. This is a new flow, not an incremental update to the previous Chain.
+
 ### Model access and providers
 - feat: Models of a vendor are now configured from a preset catalog (`src/services/llm/providers/presets.ts`). Picking a vendor lists its curated models with context window, transport and rate card, and one API key per vendor is shared by every model added from it; OpenAI, Anthropic, Gemini, DeepSeek, GLM, Kimi, Qwen (international and China), OpenCode Zen and OpenCode Go ship presets. Manually configured custom OpenAI-compatible endpoints keep their own per-instance key and dialog.
 - feat: Native providers accept an endpoint override, so a gateway that serves the OpenAI, Anthropic or Gemini protocol under its own host (OpenCode Zen/Go and similar) can be used with the matching adapter and thinking profile instead of a chat-completions shim.
