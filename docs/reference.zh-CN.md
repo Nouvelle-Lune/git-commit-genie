@@ -46,7 +46,7 @@ Git Commit Genie 的全部命令与设置项。所有设置位于设置编辑器
 | --- | --- | --- | --- |
 | `gitCommitGenie.generationMode` | string | `auto` | 每次提交写多少步。`auto`（推荐）在本地判断暂存区改动：有把握的走「快速」一次生成，其余走「深度」多阶段流水线（多数改动落在深度）；`fast`、`deep` 可固定其中一种。改名前的 `onePrompt`、`chain` 仍会被接受，并自动改写为新值。 |
 | `gitCommitGenie.chain.maxParallel` | number | `2` | 各阶段允许的最大并行模型调用数。谨慎调高，避免触发服务商限流。 |
-| `gitCommitGenie.chain.contextWindowTokens` | integer | `128000` | 流水线使用的上下文窗口。内置模型会自动按其真实上限收紧；仅为自定义端点手动调整。 |
+| `gitCommitGenie.chain.contextWindowTokens` | integer | `262144` | 流水线使用的上下文窗口。内置模型会自动按其真实上限收紧；仅为自定义端点手动调整。 |
 | `gitCommitGenie.llm.maxRetries` | number | `2` | 模型输出校验失败时的重试次数。 |
 | `gitCommitGenie.commitLanguage` | string | `auto` | 提交信息目标语言。`auto` 跟随 VS Code 显示语言。可选值：`auto`、`en`、`zh-CN`、`zh-TW`、`ja`、`ko`、`de`、`fr`、`es`、`pt`、`ru`、`it`。 |
 | `gitCommitGenie.autoStageAllForDiff` | boolean | `false` | 暂存区为空时，临时暂存全部改动以构建 diff，随后还原原暂存状态。实验性功能；可能把无关改动带入提示。 |
@@ -66,7 +66,7 @@ Git Commit Genie 的全部命令与设置项。所有设置位于设置编辑器
 | 设置项 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `gitCommitGenie.chain.investigation.enabled` | boolean | `true` | 允许流水线围绕改动规划问题，并通过聚焦查询作答（定义、调用方、被调用方、类型、配置、测试）。关闭后仅依据 diff 分析改动。 |
-| `gitCommitGenie.chain.investigation.maxSteps` | integer | `12` | 单次提交允许的最大仓库查询次数（3–40）。数值越低延迟与成本越低；越高则可追踪更深的调用与依赖。 |
+| `gitCommitGenie.chain.investigation.maxSteps` | integer | `6` | 单次提交允许的最大仓库查询次数（3–40）。数值越低延迟与成本越低；越高则可追踪更深的调用与依赖。 |
 | `gitCommitGenie.chain.investigation.excludePatterns` | array | `[]` | 调查时额外排除的文件或目录。构建产物、依赖目录与锁文件默认已排除。 |
 
 ### 仓库记忆
@@ -91,7 +91,7 @@ Git Commit Genie 的全部命令与设置项。所有设置位于设置编辑器
 | `gitCommitGenie.memory.sources.maxChunks` | integer | `16` | 每次生成最多展开的记忆来源数量。 |
 | `gitCommitGenie.memory.sources.timeoutMs` | integer | `1500` | 单次记忆来源展开的超时时间（毫秒）。 |
 | `gitCommitGenie.memory.sources.maxResultTokens` | integer | `4096` | 单条记忆工具结果的最大 Token 数，超出会被明确拒绝。 |
-| `gitCommitGenie.memory.consolidation.maxInputTokens` | integer | `16000` | 整理阶段的输入 Token 预算（含提示与结构定义）。 |
+| `gitCommitGenie.memory.consolidation.maxInputTokens` | integer | `65536` | 整理阶段的输入 Token 预算（含提示与结构定义）。 |
 | `gitCommitGenie.memory.consolidation.maxOutputTokens` | integer | `4000` | 整理阶段的输出 Token 上限。调高可能增加 API 费用。 |
 | `gitCommitGenie.memory.storage.maxEpisodes` | integer | `2000` | 每个克隆保留的经验条数上限。 |
 | `gitCommitGenie.memory.storage.maxEpisodeKiB` | integer | `256` | 新记录单条经验的大小上限（KiB）。已存在的较大条目仍可读取。 |
@@ -115,7 +115,7 @@ RAG 默认关闭，索引保存在仓库的 `.git/git-commit-genie/rag` 目录�
 | --- | --- | --- | --- |
 | `gitCommitGenie.ui.stageNotifications.enabled` | boolean | `true` | 在 VS Code 状态栏显示流水线进度。 |
 | `gitCommitGenie.ui.rawData.enabled` | boolean | `false` | 在 Genie 面板中显示各阶段输入、输出与工具结果，便于调试。原始数据可能包含仓库源码，且仅在当前会话内保留。 |
-| `gitCommitGenie.typingAnimationSpeed` | number | `15` | 提交框打字动画速度，单位为每字符毫秒。设为 `-1` 关闭动画。 |
+| `gitCommitGenie.typingAnimationSpeed` | number | `10` | 提交框打字动画速度，单位为每字符毫秒。设为 `-1` 关闭动画。 |
 | `gitCommitGenie.showUsageCost` | boolean | `true` | 每次生成后以简短通知显示预估费用。 |
 
 ## 预设服务商与自定义端点

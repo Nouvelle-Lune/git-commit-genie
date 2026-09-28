@@ -154,7 +154,7 @@
         "gitCommitGenie.chain.contextWindowTokens": {
           "order": 5,
           "type": "integer",
-          "default": 128000,
+          "default": 262144,
           "minimum": 1,
           "markdownDescription": "%config.chain.contextWindowTokens.desc%"
         },
@@ -170,7 +170,7 @@
         "gitCommitGenie.chain.investigation.maxSteps": {
           "order": 5.3,
           "type": "integer",
-          "default": 12,
+          "default": 6,
           "minimum": 3,
           "maximum": 40,
           "markdownDescription": "%config.chain.investigation.maxSteps.desc%"
@@ -353,7 +353,7 @@
         "gitCommitGenie.typingAnimationSpeed": {
           "order": 8,
           "type": "number",
-          "default": 15,
+          "default": 10,
           "minimum": -1,
           "maximum": 100,
           "markdownDescription": "%config.typingAnimationSpeed.desc%"
@@ -442,7 +442,7 @@
         },
         "gitCommitGenie.memory.consolidation.maxInputTokens": {
           "type": "integer",
-          "default": 16000,
+          "default": 65536,
           "minimum": 1,
           "scope": "window",
           "markdownDescription": "%config.memory.consolidation.maxInputTokens.desc%"

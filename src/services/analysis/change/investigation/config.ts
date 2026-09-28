@@ -7,7 +7,7 @@ export interface InvestigationSettings {
     excludePatterns: string[];
 }
 
-export const DEFAULT_INVESTIGATION_MAX_STEPS = 12;
+export const DEFAULT_INVESTIGATION_MAX_STEPS = 6;
 export const MIN_INVESTIGATION_MAX_STEPS = 3;
 
 export function resolveInvestigationSettings(): InvestigationSettings {

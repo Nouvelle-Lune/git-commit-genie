@@ -6,7 +6,7 @@ export const MEMORY_DEFAULTS = Object.freeze({
     'sources.maxChunks': 16,
     'sources.timeoutMs': 1500,
     'sources.maxResultTokens': 4096,
-    'consolidation.maxInputTokens': 16000,
+    'consolidation.maxInputTokens': 65_536,
     'consolidation.maxOutputTokens': 4000,
     'consolidation.maxCallsPer24h': 2,
     maxStorageMiB: 256,

@@ -46,7 +46,7 @@ Open the Command Palette (`Ctrl/Cmd + Shift + P`) and search for `Git Commit Gen
 | --- | --- | --- | --- |
 | `gitCommitGenie.generationMode` | string | `auto` | How much work each commit gets. `auto` (recommended) inspects the staged diff locally: changes it is confident about take one pass, the rest run the full multi-stage pipeline. `fast` and `deep` pin one of the two. The pre-rename values `onePrompt` and `chain` are still accepted and rewritten to the new ones. |
 | `gitCommitGenie.chain.maxParallel` | number | `2` | Maximum parallel model calls across all stages. Increase carefully to avoid provider rate limits. |
-| `gitCommitGenie.chain.contextWindowTokens` | integer | `128000` | Context window used by the pipeline. Built-in models are clamped to their real limit automatically; change this only for custom endpoints. |
+| `gitCommitGenie.chain.contextWindowTokens` | integer | `262144` | Context window used by the pipeline. Built-in models are clamped to their real limit automatically; change this only for custom endpoints. |
 | `gitCommitGenie.llm.maxRetries` | number | `2` | Retries for recoverable model response validation failures. |
 | `gitCommitGenie.commitLanguage` | string | `auto` | Target language for commit messages. `auto` matches your VS Code display language. Values: `auto`, `en`, `zh-CN`, `zh-TW`, `ja`, `ko`, `de`, `fr`, `es`, `pt`, `ru`, `it`. |
 | `gitCommitGenie.autoStageAllForDiff` | boolean | `false` | When the staging area is empty, temporarily stage all changes to build the diff, then restore your staging state. Experimental; may include unrelated changes in the prompt. |
@@ -66,7 +66,7 @@ These settings control the model's **native reasoning**, independently from the 
 | Setting | Type | Default | Description |
 | --- | --- | --- | --- |
 | `gitCommitGenie.chain.investigation.enabled` | boolean | `true` | Let the pipeline answer planned questions about the change through focused lookups (definitions, callers, callees, types, configuration, tests). When disabled, the change is analyzed from the diff alone. |
-| `gitCommitGenie.chain.investigation.maxSteps` | integer | `12` | Maximum repository lookups per commit (3–40). Lower values reduce latency and cost; higher values allow deeper tracing. |
+| `gitCommitGenie.chain.investigation.maxSteps` | integer | `6` | Maximum repository lookups per commit (3–40). Lower values reduce latency and cost; higher values allow deeper tracing. |
 | `gitCommitGenie.chain.investigation.excludePatterns` | array | `[]` | Additional files or directories to exclude from investigation. Build outputs, dependency directories, and lockfiles are already excluded. |
 
 ### Repository memory
@@ -91,7 +91,7 @@ Repository memory is off by default and stored locally per clone in VS Code's gl
 | `gitCommitGenie.memory.sources.maxChunks` | integer | `16` | Maximum memory sources expanded per generation. |
 | `gitCommitGenie.memory.sources.timeoutMs` | integer | `1500` | Timeout for each memory source expansion, in milliseconds. |
 | `gitCommitGenie.memory.sources.maxResultTokens` | integer | `4096` | Maximum tokens in one memory tool result; oversized results are rejected explicitly. |
-| `gitCommitGenie.memory.consolidation.maxInputTokens` | integer | `16000` | Input token budget for consolidation, including prompt and schema. |
+| `gitCommitGenie.memory.consolidation.maxInputTokens` | integer | `65536` | Input token budget for consolidation, including prompt and schema. |
 | `gitCommitGenie.memory.consolidation.maxOutputTokens` | integer | `4000` | Output token limit for consolidation. Higher limits may increase API cost. |
 | `gitCommitGenie.memory.storage.maxEpisodes` | integer | `2000` | Maximum retained episodes per clone. |
 | `gitCommitGenie.memory.storage.maxEpisodeKiB` | integer | `256` | Maximum size of a newly recorded episode (KiB). Existing larger episodes remain readable. |
@@ -115,7 +115,7 @@ RAG is off by default and stores its index inside the repository's `.git/git-com
 | --- | --- | --- | --- |
 | `gitCommitGenie.ui.stageNotifications.enabled` | boolean | `true` | Show pipeline progress in the VS Code status bar. |
 | `gitCommitGenie.ui.rawData.enabled` | boolean | `false` | Show stage inputs, outputs, and tool results in the Genie panel for debugging. Raw data can contain repository source code and is kept only for the current session. |
-| `gitCommitGenie.typingAnimationSpeed` | number | `15` | Typing animation speed in milliseconds per character. Set to `-1` to disable the animation. |
+| `gitCommitGenie.typingAnimationSpeed` | number | `10` | Typing animation speed in milliseconds per character. Set to `-1` to disable the animation. |
 | `gitCommitGenie.showUsageCost` | boolean | `true` | Show a brief notification with the estimated cost of each generation. |
 
 ## Preset vendors and custom endpoints

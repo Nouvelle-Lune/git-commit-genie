@@ -4,7 +4,7 @@ import type { RequestType } from './llmTypes';
 import type { AIMessage, AIThinkingConfig, ProviderKind } from './providers';
 import { StructuredOutputTerminatedError } from './structuredCompletion';
 
-export const DEFAULT_CHAIN_CONTEXT_WINDOW_TOKENS = 128_000;
+export const DEFAULT_CHAIN_CONTEXT_WINDOW_TOKENS = 262_144;
 /** Target share of the post-safety window reserved for model output. */
 export const OUTPUT_TOKEN_FRACTION = 0.25;
 /** Guardrail for malformed or extreme custom windows. */

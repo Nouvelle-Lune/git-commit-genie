@@ -23,7 +23,7 @@
   "config.generationMode.enum.fast": "Fast (one pass)",
   "config.generationMode.enum.deep": "Deep (multi-stage)",
   "config.chain.maxParallel.desc": "Maximum parallel LLM calls used by Deep mode across all providers. Increase carefully to avoid provider rate limits.",
-  "config.chain.contextWindowTokens.desc": "Model context window used by Thinking mode. Defaults to 128k; built-in models are clamped to their registered limit. Change only for Custom endpoints. Input, output, and safety margins are allocated automatically.",
+  "config.chain.contextWindowTokens.desc": "Model context window used by Thinking mode. Defaults to 256k; built-in models are clamped to their registered limit. Change only for Custom endpoints. Input, output, and safety margins are allocated automatically.",
   "config.chain.investigation.enabled.desc": "Let the change-conditioned chain resolve planned repository questions through focused definition, caller, callee, type, configuration, and test lookups. Disabling this analyzes the change from the diff alone.",
   "config.chain.investigation.maxSteps.desc": "Maximum repository lookups the investigation agent may perform for one commit (minimum 3). Lower values reduce latency and token consumption; higher values allow deeper tracing of callers and dependencies.",
   "config.chain.investigation.excludePatterns.desc": "Additional file and directory patterns to exclude from repository investigation. Build outputs, dependency directories, and lockfiles are already excluded.",
